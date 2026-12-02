@@ -20,6 +20,7 @@ public class PlayerHealth : MonoBehaviour
     [SerializeField] private float restartDelay = 1.5f;
 
     private PlayerController controller;
+    private HitFlash flash;
 
     public bool IsDead { get; private set; }
 
@@ -27,6 +28,7 @@ public class PlayerHealth : MonoBehaviour
     {
         controller = GetComponent<PlayerController>();
         if (controller == null) controller = GetComponentInParent<PlayerController>();
+        flash = GetComponentInChildren<HitFlash>();
     }
 
     void Start()
@@ -58,14 +60,21 @@ public class PlayerHealth : MonoBehaviour
 
         if (currentHealth <= 0)
             Die();
-        else if (AudioManager.Instance != null)
-            AudioManager.Instance.PlayHit();
+        else
+        {
+            if (AudioManager.Instance != null) AudioManager.Instance.PlayHit();
+            if (flash != null) flash.Flash();
+            if (JuiceManager.Instance != null) JuiceManager.Instance.PlayerHurt(transform.position);
+        }
     }
 
     public void Heal(int amount)
     {
         if (IsDead) return;
+        int before = currentHealth;
         currentHealth = Mathf.Clamp(currentHealth + amount, 0, maxHealth);
+        if (currentHealth > before && JuiceManager.Instance != null)
+            JuiceManager.Instance.Healed(transform.position);
     }
 
     public void Kill()
@@ -91,6 +100,8 @@ public class PlayerHealth : MonoBehaviour
         Debug.Log("Игрок погиб!");
 
         if (controller != null) controller.Die();   
+        if (flash != null) flash.Flash();
+        if (JuiceManager.Instance != null) JuiceManager.Instance.Died(transform.position);
 
         if (AudioManager.Instance != null)
         {

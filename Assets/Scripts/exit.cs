@@ -31,6 +31,8 @@ public class LevelPortal : MonoBehaviour
         var rb = controller.GetComponent<Rigidbody2D>();
         if (rb != null) rb.linearVelocity = Vector2.zero;
 
+        if (JuiceManager.Instance != null) JuiceManager.Instance.Won(controller.transform.position);
+
         // звук победы
         if (AudioManager.Instance != null) AudioManager.Instance.PlayWin();
 

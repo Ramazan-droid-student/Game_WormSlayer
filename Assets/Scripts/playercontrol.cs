@@ -10,6 +10,12 @@ public class PlayerController : MonoBehaviour
 
     [Header("Attack")]
     [SerializeField] private float attackCooldown = 0.4f;
+    [SerializeField] private int attackDamage = 25;
+    [Tooltip("Через сколько секунд после нажатия засчитывать удар (кадр, где меч достигает врага)")]
+    [SerializeField] private float attackHitDelay = 0.15f;
+    [SerializeField] private float attackRadius = 1.0f;    // радиус круга удара
+    [SerializeField] private float attackOffsetX = 0.9f;   // насколько впереди героя
+    [SerializeField] private float attackOffsetY = 0.3f;
 
     [Header("Ground Check")]
     [SerializeField] private Transform groundCheck;
@@ -25,11 +31,16 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private string dieTrigger = "die";
 
     private Rigidbody2D rb;
+    private readonly Collider2D[] attackHits = new Collider2D[8];   // без GC на каждый удар
+    private ContactFilter2D attackFilter;
+    private WaitForSeconds hitDelayWait;
 
     private float horizontalInput;
     private bool isGrounded;
     private bool isDead;
     private float nextAttackTime;
+    private bool wasGrounded = true;
+    private float airTime;
 
     public bool IsDead => isDead;
 
@@ -39,6 +50,8 @@ public class PlayerController : MonoBehaviour
     private void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
+        attackFilter = ContactFilter2D.noFilter;   // без фильтров: ловим все коллайдеры, включая триггеры
+        hitDelayWait = new WaitForSeconds(attackHitDelay);
         if (animator == null) animator = GetComponent<Animator>();
     }
 
@@ -48,6 +61,13 @@ public class PlayerController : MonoBehaviour
         {
             isGrounded = Physics2D.OverlapCircle(groundCheck.position, groundCheckRadius, groundLayer);
         }
+
+        // пыль при приземлении (только после заметного полёта)
+        if (!isGrounded) airTime += Time.deltaTime;
+        if (isGrounded && !wasGrounded && airTime > 0.2f && !isDead && JuiceManager.Instance != null)
+            JuiceManager.Instance.Landed(groundCheck != null ? groundCheck.position : transform.position);
+        if (isGrounded) airTime = 0f;
+        wasGrounded = isGrounded;
 
         if (!isDead)
         {
@@ -99,6 +119,8 @@ public class PlayerController : MonoBehaviour
 
         rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
         if (animator != null) animator.SetTrigger(jumpTrigger);
+        if (JuiceManager.Instance != null)
+            JuiceManager.Instance.Landed(groundCheck != null ? groundCheck.position : transform.position); // пыль при прыжке
 
         if (AudioManager.Instance != null) AudioManager.Instance.PlayJump();
     }
@@ -111,6 +133,38 @@ public class PlayerController : MonoBehaviour
         if (animator != null) animator.SetTrigger(attackTrigger);
 
         if (AudioManager.Instance != null) AudioManager.Instance.PlayAttack();
+
+        StartCoroutine(DealDamageDelayed());   // урон в момент удара, а не при нажатии
+    }
+
+    private System.Collections.IEnumerator DealDamageDelayed()
+    {
+        yield return hitDelayWait;
+        if (!isDead) DealDamage();
+    }
+
+    private Vector2 AttackPoint()
+    {
+        float facing = transform.localScale.x >= 0f ? 1f : -1f;   // герой разворачивается через localScale.x
+        return (Vector2)transform.position + new Vector2(facing * attackOffsetX, attackOffsetY);
+    }
+
+    // Удар: круг перед героем, всем EnemyHealth внутри даём урон (каждому по одному разу)
+    private void DealDamage()
+    {
+        int count = Physics2D.OverlapCircle(AttackPoint(), attackRadius, attackFilter, attackHits);
+        for (int i = 0; i < count; i++)
+        {
+            EnemyHealth enemy = attackHits[i].GetComponentInParent<EnemyHealth>();
+            if (enemy == null) continue;
+
+            bool alreadyHit = false;                       // у врага может быть несколько коллайдеров
+            for (int j = 0; j < i; j++)
+                if (attackHits[j] != null && attackHits[j].GetComponentInParent<EnemyHealth>() == enemy) { alreadyHit = true; break; }
+            if (alreadyHit) continue;
+
+            enemy.TakeDamage(attackDamage);
+        }
     }
 
     // Вызывается из PlayerHealth
@@ -139,6 +193,9 @@ public class PlayerController : MonoBehaviour
 
     private void OnDrawGizmosSelected()
     {
+        Gizmos.color = Color.yellow;
+        Gizmos.DrawWireSphere(AttackPoint(), attackRadius);   // зона удара видна в Scene
+
         if (groundCheck != null)
         {
             Gizmos.color = Color.red;
