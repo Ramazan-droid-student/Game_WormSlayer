@@ -24,3 +24,9 @@ Date: November 12, 2026
 3. OUTCOME & STATUS:
 - All three enemy behaviors tested and confirmed fully functional in Unity 6 Play mode.
 - Changes safely staged, committed, and pushed to the feature branch 'feature/enemy-ai-setup'.
+
+
+Inquiry: How to add particles, screen shake and hit stop without freezing the game after pause. Guidance: Single JuiceManager, shake offset applied in CameraFollow, hit stop restored with PauseMenu.IsPaused check.
+Inquiry: How to build the hit-flash Shader Graph and connect the nodes. Guidance: Sprite Lit graph with _MainTex, _FlashAmount, _FlashColor; Lerp into Base Color, alpha through Split.
+Inquiry: Why the hero's attack did no damage and why damage looked early. Guidance: Added attack hitbox in PlayerController and a delay (attackHitDelay) to match the animation.
+Inquiry: Android build settings for APK and Profiler. Guidance: Export Project and App Bundle off, Development Build + Autoconnect Profiler on, Active Input Handling set to Input System Package.
