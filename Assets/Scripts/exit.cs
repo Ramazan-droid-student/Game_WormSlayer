@@ -46,6 +46,16 @@ public class LevelPortal : MonoBehaviour
         yield return new WaitForSecondsRealtime(loadDelay);
 
         Time.timeScale = 1f;
+
+        // реклама только между уровнями (и не чаще 1 раза в 3 минуты — это решает AdsManager)
+        if (AdsManager.Instance != null)
+            AdsManager.Instance.ShowInterstitialThen(LoadNext);
+        else
+            LoadNext();
+    }
+
+    private void LoadNext()
+    {
         if (!string.IsNullOrEmpty(nextLevelName))
             SceneManager.LoadScene(nextLevelName);
         else

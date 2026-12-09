@@ -111,8 +111,6 @@ public class PlayerController : MonoBehaviour
     {
         if (value.isPressed) Attack();
     }
-
-    // ---------- Actions (вызываются и с мобильных кнопок) ----------
     public void Jump()
     {
         if (isDead || !isGrounded) return;
@@ -149,21 +147,30 @@ public class PlayerController : MonoBehaviour
         return (Vector2)transform.position + new Vector2(facing * attackOffsetX, attackOffsetY);
     }
 
-    // Удар: круг перед героем, всем EnemyHealth внутри даём урон (каждому по одному разу)
+    // Удар: круг перед героем, всем врагам и боссу внутри даём урон (каждому по одному разу)
+    private static Component FindTarget(Collider2D c)
+    {
+        BossHealth boss = c.GetComponentInParent<BossHealth>();
+        if (boss != null) return boss;
+        return c.GetComponentInParent<EnemyHealth>();
+    }
+
     private void DealDamage()
     {
         int count = Physics2D.OverlapCircle(AttackPoint(), attackRadius, attackFilter, attackHits);
         for (int i = 0; i < count; i++)
         {
-            EnemyHealth enemy = attackHits[i].GetComponentInParent<EnemyHealth>();
-            if (enemy == null) continue;
+            Component target = FindTarget(attackHits[i]);
+            if (target == null) continue;
 
-            bool alreadyHit = false;                       // у врага может быть несколько коллайдеров
-            for (int j = 0; j < i; j++)
-                if (attackHits[j] != null && attackHits[j].GetComponentInParent<EnemyHealth>() == enemy) { alreadyHit = true; break; }
+            bool alreadyHit = false;                       // у цели может быть несколько коллайдеров
+            for (int k = 0; k < i; k++)
+                if (attackHits[k] != null && FindTarget(attackHits[k]) == target) { alreadyHit = true; break; }
             if (alreadyHit) continue;
 
-            enemy.TakeDamage(attackDamage);
+            BossHealth boss = target as BossHealth;
+            if (boss != null) boss.TakeDamage(attackDamage);
+            else (target as EnemyHealth).TakeDamage(attackDamage);
         }
     }
 

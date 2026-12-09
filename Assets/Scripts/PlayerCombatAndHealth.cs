@@ -23,6 +23,7 @@ public class PlayerHealth : MonoBehaviour
     private HitFlash flash;
 
     public bool IsDead { get; private set; }
+    public int CurrentHealth => currentHealth;
 
     void Awake()
     {
@@ -83,6 +84,7 @@ public class PlayerHealth : MonoBehaviour
         currentHealth = 0;
         Die();
     }
+
     public void TryAttack()
     {
         if (controller != null) controller.Attack();

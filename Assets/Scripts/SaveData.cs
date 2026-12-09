@@ -10,4 +10,5 @@ public class SaveData
     public float sfxVolume = 0.8f;
     public bool musicMuted = false;
     public bool sfxMuted = false;
+    public string language = "";   
 }

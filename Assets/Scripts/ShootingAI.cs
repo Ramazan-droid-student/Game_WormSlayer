@@ -22,6 +22,8 @@ public class FlyingShooterAI : MonoBehaviour
     [Header("Combat Settings")]
     [SerializeField] private Transform player;
     [SerializeField] private GameObject bulletPrefab;
+    [Tooltip("Вкл: пули берутся из пула. Выкл: старый Instantiate/Destroy (для сравнения GC в Profiler)")]
+    [SerializeField] private bool usePooling = true;
     [SerializeField] private Transform firePoint;
     [SerializeField] private float aimTime = 0.5f;
     [SerializeField] private float cooldownTime = 1.5f;
@@ -36,12 +38,16 @@ public class FlyingShooterAI : MonoBehaviour
     private float unseenTimer;
     private float facingDirection = 1f;
     private Vector3 initialScale;
+    private Projectile bulletProjectile;
 
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
         rb.gravityScale = 0f;
         initialScale = transform.localScale;
+
+        if (bulletPrefab != null)
+            bulletProjectile = bulletPrefab.GetComponent<Projectile>();
 
         if (anim == null)
             anim = GetComponent<Animator>();
@@ -159,6 +165,18 @@ public class FlyingShooterAI : MonoBehaviour
         if (anim != null)
             anim.SetTrigger("Shoot");
 
+        Vector2 dir = (player.position - firePoint.position).normalized;
+
+        if (bulletProjectile != null)
+        {
+            Projectile p = usePooling
+                ? ProjectilePool.Spawn(bulletProjectile, firePoint.position)
+                : Instantiate(bulletProjectile, firePoint.position, Quaternion.identity);
+            p.Initialize(dir);
+            return;
+        }
+
+        // запасной вариант: префаб без компонента Projectile
         GameObject bullet = Instantiate(bulletPrefab, firePoint.position, Quaternion.identity);
         Rigidbody2D bulletRb = bullet.GetComponent<Rigidbody2D>();
 
