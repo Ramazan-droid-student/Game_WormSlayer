@@ -14,6 +14,7 @@ Assignment 11 (Data and Saves)
 2026-11-17  Integrated level unlocking into LevelPortal and MainMenu. Replaced automatic buildIndex math with an explicit levelToUnlock integer in the Inspector to prevent scene order mismatches.
 2026-11-18  Fixed SaveManager persistence across scenes by moving it out of the UI Canvas to the root Hierarchy (DontDestroyOnLoad only works on root GameObjects).
 2026-11-18  Updated ResetProgress() in SaveManager to call RefreshLevelButtons() on MainMenu so locked level buttons update their interactable state immediately on click.
+
 Assignment 12 (Audio & Mixer)
 
 2026-11-24  Spent extra time sourcing and trimming matching SFX (sword swing, hit, slime, fireball, portal) so audio levels stayed balanced.
