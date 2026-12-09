@@ -30,3 +30,21 @@ Inquiry: How to add particles, screen shake and hit stop without freezing the ga
 Inquiry: How to build the hit-flash Shader Graph and connect the nodes. Guidance: Sprite Lit graph with _MainTex, _FlashAmount, _FlashColor; Lerp into Base Color, alpha through Split.
 Inquiry: Why the hero's attack did no damage and why damage looked early. Guidance: Added attack hitbox in PlayerController and a delay (attackHitDelay) to match the animation.
 Inquiry: Android build settings for APK and Profiler. Guidance: Export Project and App Bundle off, Development Build + Autoconnect Profiler on, Active Input Handling set to Input System Package.
+
+------------------------------------------------------------
+Assignment 14-15 - Release Sprint Detailed Log (December 9, 2026)
+
+8. Inquiry: How to integrate Google Mobile Ads (AdMob) with test IDs for banner, interstitial, and rewarded heal ads in Unity 6.6.
+   Summary of guidance: Implemented a persistent AdsManager singleton using official Google test unit IDs, restricted banner display to the Main Menu scene, enforced a 180-second cooldown on interstitial ads between levels, and queued ad callbacks to the Unity main thread so rewards trigger strictly after ad completion.
+
+9. Inquiry: How to fix PluginImporter serializedVersion 1 errors in .meta files and Scripting Define Symbols issues in Unity 6.6.
+   Summary of guidance: Resolved Unity 6.6 plugin import errors by running a PowerShell script to update PluginImporter serializedVersion from 1 to 2 across .meta files (and removing unused iOS plugin files), cleaned up invalid ad unit IDs from Scripting Define Symbols leaving only GOOGLE_MOBILE_ADS, and ran External Dependency Manager -> Android Resolver -> Force Resolve with the test App ID configured in Google Mobile Ads settings.
+
+10. Inquiry: How to configure Kazakh, Russian, and English localization with Noto Sans SDF fallback font and update baked-in button sprites.
+    Summary of guidance: Generated a NotoSans SDF font asset using Unicode Hex ranges (20-7E,A0-FF,400-52F,2013-2026) to support all Kazakh characters (ә, ғ, қ, ң, ө, ұ, ү, һ, і) and added it to TMP Fallback Font Asset List. Replaced buttons with baked-in text sprites with blank button backgrounds + child TextMeshPro objects using LocalizedText keys, and configured EN/RU/KK buttons via LanguageButton without manual OnClick bindings.
+
+11. Inquiry: How to configure the Rewarded Heal button in the Pause Panel and set up the Level 4 Fire Worm boss.
+    Summary of guidance: Connected RewardedHealButton to PlayerHealth (exposing CurrentHealth to disable the button at full HP and handling Editor AdMob test overlay dismissal). Built the Level 4 Fire Worm boss using BossHealth, BossAI, HitFlash, and ProjectilePool, separated worm body animation frames from standalone flame frames via Ctrl-selection in sprite sheets, removed the invalid Animator and legacy FireProjectile script from the fireball prefab, and updated deprecated FindObjectsByType calls.
+
+12. Inquiry: How to prepare store listing metadata, privacy policy, and signed Android release build (AAB).
+    Summary of guidance: Drafted localized store descriptions in English, Russian, and Kazakh within Google Play character limits (30 / 80 chars), prepared a trilingual privacy policy page for GitHub Pages hosting, and configured signed AAB release build settings with the keystore stored securely outside
