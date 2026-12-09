@@ -1,10 +1,23 @@
-# Decision Log — Assignment 11 (Data and Saves)
+# Decision Log 
+Assignment 8–9 (Core Mechanics & Player Controller)
+
+2026-10-28  Built core 2D platformer movement, jump, and melee attack loop using Unity's New Input System. No major bugs or blockers during setup; verified basic level flow early.
+
+Assignment 10 (Enemy AI)
+
+2026-11-04  Asked AI to generate patrol and chase AI for enemy mobs (Slime, Bat, Rat). Fixed mobs getting stuck at platform edges by tuning ground-check raycast offsets.
+2026-11-06  Spent three hours debugging why the Slime walked right up to the player without ever triggering an attack. Found that `attackRange` was smaller than the distance between the sprite pivot offsets; increased `attackRange` and adjusted stopping distance so attacks trigger reliably.
+
+Assignment 11 (Data and Saves)
 
 2026-11-16  Asked AI to build a JSON save system with JsonUtility. Added a manual null-check for the unlockedLevels list after deserialization because JsonUtility returns null for empty lists.
 2026-11-17  Integrated level unlocking into LevelPortal and MainMenu. Replaced automatic buildIndex math with an explicit levelToUnlock integer in the Inspector to prevent scene order mismatches.
 2026-11-18  Fixed SaveManager persistence across scenes by moving it out of the UI Canvas to the root Hierarchy (DontDestroyOnLoad only works on root GameObjects).
 2026-11-18  Updated ResetProgress() in SaveManager to call RefreshLevelButtons() on MainMenu so locked level buttons update their interactable state immediately on click.
-2026-11-18  Moved enemy and level configuration values out of scripts into ScriptableObject data assets (LevelData) so all 3 levels load from data without code edits.
+Assignment 12 (Audio & Mixer)
+
+2026-11-24  Spent extra time sourcing and trimming matching SFX (sword swing, hit, slime, fireball, portal) so audio levels stayed balanced.
+2026-11-25  Initially struggled to route AudioSource outputs through the Unity AudioMixer groups (Music vs SFX). Wired exposed parameters (`MusicVol`, `SFXVol`) to logarithmic `Mathf.Log10` slider conversions so volume sliders work smoothly and persist via SaveManager.
 Assightment 13
 2026-12-02 Asked AI for a juice system. Put particles, camera shake and hit stop into one self-creating JuiceManager; particles use a ring of 6 pre-built ParticleSystems per effect, so there is no Instantiate/Destroy (no GC) on the phone. 2026-12-02 Camera shake would drift because CameraFollow Lerps from its own position. Changed it to keep a basePosition and add the shake on top. 2026-12-02 Hit stop uses WaitForSecondsRealtime; RestoreTime() keeps 0 if the game is paused, else 1, and runs in OnDisable, so time always returns to normal. 2026-12-03 I made the hit-flash graph as a Lit (3D) graph by mistake. Recreated it as a Sprite Lit Shader Graph, wired the nodes and set _FlashAmount through a MaterialPropertyBlock (no new material per hit). 2026-12-03 Found that nothing called EnemyHealth.TakeDamage: the hero never damaged enemies. Added an OverlapCircle hit in Attack() with a 0.15 s delay to match the sword animation. 2026-12-03 Phone test (Samsung A17, Development Build, all effects on): FPS counter shows 30 in the level, with an enemy, and at the portal. Controls and enemies stay readable.
 
