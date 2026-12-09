@@ -1,2 +1,16 @@
 fileFormatVersion: 2
 guid: 71388027614fb3740a29544550f9bd11
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - stats: {fileID: 11400000, guid: fa44882bd25b5f5458b5c523f834447f, type: 2}
+  - player: {instanceID: 0}
+  - bulletPrefab: {instanceID: 0}
+  - firePoint: {instanceID: 0}
+  - anim: {instanceID: 0}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
